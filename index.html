@@ -39,7 +39,7 @@ let cand = localStorage.getItem("yo") || "";
 const sentKey = ()=>"sent_"+cand, posKey = ()=>"pos_"+cand;
 const getSent = ()=>{ try{return new Set(JSON.parse(localStorage.getItem(sentKey())||"[]"));}catch(e){return new Set();} };
 const setSent = s => localStorage.setItem(sentKey(), JSON.stringify([...s]));
-const getPos = ()=> localStorage.getItem(posKey())!==null ? +localStorage.getItem(posKey()) : (DATA.start[cand]-1);
+const getPos = ()=> localStorage.getItem(posKey())!==null ? +localStorage.getItem(posKey()) : 0;
 const setPos = p => localStorage.setItem(posKey(), p);
 
 function waLink(c){
@@ -67,7 +67,7 @@ function render(){
   let pos = getPos();
   if(pos >= DATA.contacts.length){
     $("#main").innerHTML = '<div class="done-msg">🎉 ¡Terminaste!<br>Enviaste a todos.</div>'+
-      '<button class="big" style="margin-top:24px" onclick="setPos('+(DATA.start[cand]-1)+');render()">Volver a empezar</button>';
+      '<button class="big" style="margin-top:24px" onclick="setPos(0);render()">Volver al #1</button>';
     return;
   }
   const c = DATA.contacts[pos];
@@ -80,9 +80,10 @@ function render(){
     h += `<a class="send" target="waTab" href="${waLink(c)}" onclick="mark(${pos})">📲 Enviar a ${c.f}</a>`;
   }
   h += `<div class="row">
-      <button onclick="setPos(${Math.max(DATA.start[cand]-1,pos-1)});render()">← anterior</button>
+      <button onclick="setPos(${Math.max(0,pos-1)});render()">← anterior</button>
       <button onclick="setPos(${pos+1});render()">saltar →</button>
     </div>`;
+  h += `<div class="undo" onclick="setPos(0);render()">⏮ Ir al #1 (empezar desde el principio)</div>`;
   if(already) h += `<div class="undo" onclick="unmark(${pos})">↩ marcar como NO enviado</div>`;
   $("#main").innerHTML = h;
 }
